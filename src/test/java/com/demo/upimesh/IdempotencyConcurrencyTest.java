@@ -5,6 +5,8 @@ import com.demo.upimesh.crypto.ServerKeyHolder;
 import com.demo.upimesh.model.MeshPacket;
 import com.demo.upimesh.model.PaymentInstruction;
 import com.demo.upimesh.model.AccountRepository;
+import com.demo.upimesh.model.Transaction;
+import com.demo.upimesh.model.TransactionRepository;
 import com.demo.upimesh.service.BridgeIngestionService;
 import com.demo.upimesh.service.DemoService;
 import com.demo.upimesh.service.IdempotencyService;
@@ -30,6 +32,7 @@ class IdempotencyConcurrencyTest {
     @Autowired private BridgeIngestionService bridge;
     @Autowired private IdempotencyService idempotency;
     @Autowired private AccountRepository accounts;
+    @Autowired private TransactionRepository transactions;
     @Autowired private HybridCryptoService crypto;
     @Autowired private ServerKeyHolder serverKey;
 
@@ -78,6 +81,29 @@ class IdempotencyConcurrencyTest {
         BigDecimal bobAfter = accounts.findById("bob@demo").orElseThrow().getBalance();
         assertEquals(aliceBefore.subtract(new BigDecimal("100.00")), aliceAfter);
         assertEquals(bobBefore.add(new BigDecimal("100.00")), bobAfter);
+    }
+
+    @Test
+    void insufficientFundsAreRejectedWithoutChangingBalances() throws Exception {
+        BigDecimal senderBefore = accounts.findById("alice@demo").orElseThrow().getBalance();
+        BigDecimal receiverBefore = accounts.findById("bob@demo").orElseThrow().getBalance();
+        long ledgerCountBefore = transactions.count();
+        MeshPacket packet = demoService.createPacket(
+                "alice@demo", "bob@demo", senderBefore.add(BigDecimal.ONE), "1234", 5);
+
+        BridgeIngestionService.IngestResult result = bridge.ingest(packet, "bridge-low-funds", 1);
+
+        assertEquals("REJECTED", result.outcome());
+        assertEquals("insufficient_balance", result.reason());
+        assertNotNull(result.transactionId());
+        assertEquals(Transaction.Status.REJECTED,
+                transactions.findById(result.transactionId()).orElseThrow().getStatus());
+        assertEquals(ledgerCountBefore + 1, transactions.count());
+        assertEquals(senderBefore, accounts.findById("alice@demo").orElseThrow().getBalance());
+        assertEquals(receiverBefore, accounts.findById("bob@demo").orElseThrow().getBalance());
+
+        assertEquals("DUPLICATE_DROPPED", bridge.ingest(packet, "bridge-retry", 1).outcome());
+        assertEquals(ledgerCountBefore + 1, transactions.count());
     }
 
     @Test

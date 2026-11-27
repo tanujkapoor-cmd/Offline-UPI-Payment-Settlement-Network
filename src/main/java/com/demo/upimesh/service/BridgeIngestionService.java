@@ -70,7 +70,7 @@ public class BridgeIngestionService {
 
             // ---- Settle ----
             Transaction tx = settlement.settle(instruction, packetHash, bridgeNodeId, hopCount);
-            return IngestResult.settled(packetHash, tx);
+            return IngestResult.fromTransaction(packetHash, tx);
 
         } catch (Exception e) {
             log.error("Ingestion error: {}", e.getMessage(), e);
@@ -79,7 +79,10 @@ public class BridgeIngestionService {
     }
 
     public record IngestResult(String outcome, String packetHash, String reason, Long transactionId) {
-        public static IngestResult settled(String hash, Transaction tx) {
+        public static IngestResult fromTransaction(String hash, Transaction tx) {
+            if (tx.getStatus() == Transaction.Status.REJECTED) {
+                return new IngestResult("REJECTED", hash, "insufficient_balance", tx.getId());
+            }
             return new IngestResult("SETTLED", hash, null, tx.getId());
         }
         public static IngestResult duplicate(String hash) {
