@@ -14,8 +14,25 @@
     <groupId>com.demo</groupId>
     <artifactId>upi-offline-mesh</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>upi-offline-mesh</name>
-    <description>Offline UPI via Bluetooth Mesh - Demo Backend</description>
+    <name>Offline UPI Payment Settlement Network</name>
+    <description>Local simulation of encrypted mesh-routed payments and deferred settlement</description>
+    <url>https://github.com/tanujkapoor-cmd/Offline-UPI-Payment-Settlement-Network</url>
+
+    <developers>
+        <developer>
+            <id>tanujkapoor-cmd</id>
+            <name>Tanuj Kapoor</name>
+            <url>https://github.com/tanujkapoor-cmd</url>
+            <roles>
+                <role>maintainer</role>
+            </roles>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/tanujkapoor-cmd/Offline-UPI-Payment-Settlement-Network.git</connection>
+        <url>https://github.com/tanujkapoor-cmd/Offline-UPI-Payment-Settlement-Network</url>
+    </scm>
 
     <properties>
         <java.version>17</java.version>
