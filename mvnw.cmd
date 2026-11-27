@@ -19,7 +19,7 @@ set ERROR_CODE=0
 
 @REM Decide JVM
 if not "%JAVA_HOME%"=="" goto OkJHome
-set MAVEN_JAVA_EXE=java.exe
+set "MAVEN_JAVA_EXE=java.exe"
 goto chkMHome
 
 :OkJHome
@@ -50,7 +50,7 @@ if not exist %WRAPPER_JAR% (
     )
 )
 
-%MAVEN_JAVA_EXE% ^
+"%MAVEN_JAVA_EXE%" ^
   %JVM_CONFIG_MAVEN_PROPS% ^
   %MAVEN_OPTS% ^
   -classpath %WRAPPER_JAR% ^
